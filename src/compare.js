@@ -282,7 +282,6 @@
     set("feedback-link", el => { el.textContent = msg("feedback"); el.href = Shared.feedbackUrl("results"); });
     set("bmc-link", el => { el.title = msg("buyMeCoffee"); el.setAttribute("aria-label", msg("buyMeCoffee")); });
     set("another-url", el => { el.placeholder = msg("pasteADeckUrl"); });
-    set("another-saved", el => { el.setAttribute("aria-label", msg("selectDeck")); });
     for (const el of document.querySelectorAll(".zone-copy")) {
       el.title = msg("copyZoneList");
       el.querySelector(".zc-done").textContent = msg("poolCopiedLabel");
@@ -874,10 +873,10 @@
     async function fillSaved() {
       try {
         const decks = await Shared.getSavedDecks();
-        Shared.populateSavedDeckSelect(saved, decks, chrome.i18n.getMessage("selectDeck"));
+        Shared.savedDeckPicker(saved, decks, { placeholder: chrome.i18n.getMessage("searchSavedDecks", [String(decks.length)]),
+          empty: chrome.i18n.getMessage("noDeckMatches"), onPick: (d) => { input.value = d.url; } });
       } catch (_) { /* nothing saved — the URL field still works */ }
     }
-    saved.addEventListener("change", () => { if (saved.value) input.value = saved.value; });
     input.addEventListener("keydown", e => { if (e.key === "Enter") go.click(); });
 
     go.addEventListener("click", async () => {

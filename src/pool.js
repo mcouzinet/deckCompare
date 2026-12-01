@@ -67,7 +67,8 @@
     if (mineMode) {
       Shared.getSavedDecks().then((decks) => {
         if (inputMode !== "mine") return;   // closed or switched back meanwhile
-        Shared.populateSavedDeckSelect($("mine-saved"), decks, M("selectDeck"));
+        Shared.savedDeckPicker($("mine-saved"), decks, { placeholder: M("searchSavedDecks", [String(decks.length)]), empty: M("noDeckMatches"),
+          onPick: (d) => { $("urls").value = d.url; updateCount(); } });   // one of the user's own decks: its link, as if pasted
         $("mine-saved-label").hidden = $("mine-saved").hidden;
         $("or-saved").hidden = $("mine-saved").hidden;   // "or" only between two ways in
       });
@@ -1215,11 +1216,6 @@
     URLS_PLACEHOLDER = $("urls").placeholder;
     $("mine-saved-label").textContent = M("poolMineSavedLabel");
     $("or-saved").textContent = M("poolMineOr");
-    $("mine-saved").addEventListener("change", (e) => {
-      if (!e.target.value) return;
-      $("urls").value = e.target.value;   // one of the user's own decks: its link, as if pasted
-      updateCount();
-    });
     $("urls").addEventListener("input", updateCount);
     $("texts").addEventListener("input", updateCount);
     $("run").addEventListener("click", addToPool);

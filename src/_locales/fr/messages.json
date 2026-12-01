@@ -28,6 +28,7 @@
   "compare":                { "message": "Comparer" },
   "worksWithAny":           { "message": "Compatible avec tous les sites supportés." },
   "selectDeck":             { "message": "Sélectionne un deck…" },
+  "searchSavedDecks":       { "message": "Cherche dans tes $1 decks…" },
   "supports":               { "message": "Supporte" },
   "versus":                 { "message": "contre" },
   "buyMeCoffee":            { "message": "Offre-moi un café" },

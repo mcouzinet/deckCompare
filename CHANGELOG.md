@@ -20,6 +20,11 @@ testée (voir `AGENTS.md`).
 ### Modifié
 
 - Opera est compté à part dans les statistiques anonymes (1.4.2) : il passait pour Chrome.
+- **Tes decks enregistrés se cherchent** (1.4.3) : dans « Comparer ma liste », « Comparer un
+  autre » et le panneau du bouton sur les sites, la liste déroulante devient un champ « Cherche dans
+  tes N decks… » qui filtre par nom ou par format, au clavier (flèches, Entrée) ou à la souris
+  (`Shared.savedDeckPicker`, qui remplace `populateSavedDeckSelect`). Avec une centaine de decks
+  Moxfield, la liste déroulante ne se lisait plus.
 
 ## [1.4] - 2026-11-04
 

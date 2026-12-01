@@ -267,12 +267,82 @@
   // One renderer for every saved-deck <select> (results page + in-page panel), so
   // label format and empty behaviour cannot drift between surfaces. Rebuilds from
   // scratch: callers invoke it on each open and always see the current list.
-  function populateSavedDeckSelect(select, decks, placeholder) {
-    select.innerHTML = "";
-    select.hidden = !decks.length;
+  // The user's saved decks, searched by typing: a <select> of a hundred Moxfield decks could only
+  // be scrolled. `box` (hidden when there is nothing saved) gets a search field and its list; a
+  // click, Enter or the arrows pick, and onPick receives the deck. Rebuilt on every call, so each
+  // page refills it on open. DOM built with textContent: deck names come from the sites.
+  function savedDeckPicker(box, decks, { placeholder, empty, onPick }) {
+    box.textContent = "";
+    box.hidden = !decks.length;
     if (!decks.length) return;
-    select.add(new Option(placeholder, ""));
-    for (const d of decks) select.add(new Option(d.format ? `${d.name} · ${d.format}` : d.name, d.url));
+    const doc = box.ownerDocument;
+    const input = doc.createElement("input");
+    input.type = "search";
+    input.className = "mat-field";
+    input.placeholder = placeholder;
+    input.autocomplete = "off";
+    input.setAttribute("role", "combobox");
+    input.setAttribute("aria-autocomplete", "list");
+    input.setAttribute("aria-expanded", "false");
+    if (box.id) input.id = box.id + "-q";
+    const list = doc.createElement("div");
+    list.className = "deck-pick-list";
+    list.setAttribute("role", "listbox");
+    list.hidden = true;
+    box.append(input, list);
+    let shown = [], active = -1;
+    const open = (on) => { list.hidden = !on; input.setAttribute("aria-expanded", String(on)); if (!on) active = -1; };
+    const mark = (i) => {
+      const opts = list.querySelectorAll(".deck-pick-opt");
+      if (!opts.length) return;
+      active = (i + opts.length) % opts.length;
+      opts.forEach((o, n) => o.classList.toggle("active", n === active));
+      opts[active].scrollIntoView({ block: "nearest" });
+    };
+    const render = () => {
+      const q = input.value.trim().toLowerCase();
+      shown = decks.filter((d) => !q || d.name.toLowerCase().includes(q) || (d.format || "").toLowerCase().includes(q));
+      active = -1;
+      list.textContent = "";
+      for (const [i, d] of shown.entries()) {
+        const o = doc.createElement("div");
+        o.className = "deck-pick-opt";
+        o.setAttribute("role", "option");
+        o.dataset.i = i;
+        const nm = doc.createElement("span");
+        nm.className = "nm";
+        nm.textContent = d.name;
+        o.append(nm);
+        if (d.format) { const f = doc.createElement("span"); f.className = "fmt"; f.textContent = d.format; o.append(f); }
+        list.append(o);
+      }
+      if (!shown.length) { const e = doc.createElement("div"); e.className = "deck-pick-empty"; e.textContent = empty; list.append(e); }
+      open(true);
+    };
+    const pick = (d) => { input.value = d.name; open(false); onPick(d); };
+    input.addEventListener("input", render);
+    input.addEventListener("click", () => { if (list.hidden) render(); });
+    input.addEventListener("blur", () => open(false));
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        e.preventDefault();
+        if (list.hidden) render();
+        mark(active + (e.key === "ArrowDown" ? 1 : -1));
+      } else if (e.key === "Enter" && !list.hidden && shown.length) {
+        e.preventDefault();
+        pick(shown[active >= 0 ? active : 0]);
+      } else if (e.key === "Escape" && !list.hidden) {
+        e.preventDefault();
+        e.stopPropagation();   // closes the list, not the panel around it
+        open(false);
+      }
+    });
+    // mousedown, not click: a click would blur the field first, and the list would close under it
+    list.addEventListener("mousedown", (e) => {
+      const o = e.target.closest(".deck-pick-opt");
+      e.preventDefault();
+      if (o) pick(shown[+o.dataset.i]);
+    });
   }
 
   // ---- persistent card cache (chrome.storage.local) ----
@@ -506,7 +576,7 @@
     fixCommanderHeuristic, sumBoard, normalizeName, normalizeDeck, cacheRead, cacheMerge, CARD_TYPE_TTL, cachedCardTypes, plural,
     setDocumentLang, OPTIONAL_SCRIPTS, originMatchesHost, isOptionalHost, requestSiteAccess, INJECT_KEY, injectEnabled, injectResetOnUpdate,
     SUPPORTED_SITES, getOpenDeckTabs, deckTabTitle, sameDeckPage,
-    DECK_SOURCE_IDS, getSavedDecks, populateSavedDeckSelect, POOL_DECKS_KEY, POOL_MINE_KEY
+    DECK_SOURCE_IDS, getSavedDecks, savedDeckPicker, POOL_DECKS_KEY, POOL_MINE_KEY
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else global.Shared = api;

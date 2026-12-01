@@ -433,6 +433,18 @@
         background-repeat: no-repeat; background-position: right 12px center; background-size: 14px;
       }
       select[hidden] { display: none; }
+      /* Saved-deck search (Shared.savedDeckPicker), theme.css's rules in the panel's own tokens. */
+      .deck-pick { position: relative; }
+      .deck-pick[hidden], .deck-pick-list[hidden] { display: none; }
+      .deck-pick-list { position: absolute; top: calc(100% - 4px); left: 0; right: 0; z-index: 2; max-height: 220px; overflow-y: auto;
+        padding: 4px; background: var(--dc-elev); border: 1px solid var(--dc-line-strong); border-radius: 10px;
+        box-shadow: 0 12px 28px -12px rgba(0,0,0,.35); scrollbar-width: thin; }
+      .deck-pick-opt { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 10px;
+        border-radius: 7px; font: 400 13px/1.3 var(--dc-font); color: var(--dc-ink-2); cursor: pointer; }
+      .deck-pick-opt:hover, .deck-pick-opt.active { background: var(--dc-bg-deep); color: var(--dc-ink); }
+      .deck-pick-opt .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .deck-pick-opt .fmt { flex: none; font: 600 11px/1.2 var(--dc-font); color: var(--dc-ink-3); }
+      .deck-pick-empty { padding: 7px 10px; font: 400 13px/1.3 var(--dc-font); color: var(--dc-ink-3); }
       /* The user's other deck tabs, the popup's list: one click compares with that deck. */
       .tabs[hidden] { display: none; }
       .tabs-label { margin: 0 0 6px; font: 600 11px/1.2 var(--dc-font); letter-spacing: .12em; text-transform: uppercase; color: var(--dc-ink-3); }
@@ -480,7 +492,7 @@
       </div>
       <div class="title"><span class="pip"></span><span class="title-text"></span></div>
       <div class="tabs" hidden><div class="tabs-label"></div><div class="tabs-list"></div></div>
-      <select hidden></select>
+      <div class="deck-pick" hidden></div>
       <input type="text" />
       <button class="go"><span class="go-label"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
       <div class="msg"></div>
@@ -491,14 +503,13 @@
   function wire(root) {
     const $ = (sel) => root.querySelector(sel);
     const fab = $('.fab'), panel = $('.panel'), input = $('input');
-    const select = $('select'), go = $('.go'), msg = $('.msg');
+    const select = $('.deck-pick'), go = $('.go'), msg = $('.msg');
 
     $('.fab-label').textContent = M('compare');
     // The fields pick the second deck: the popup's own label, in side B's ink (this page is deck 1).
     $('.title-text').textContent = `Deck 2 · ${M('compareAgainst')}`;
     input.placeholder = M('pasteADeckUrl');
     input.setAttribute('aria-label', M('pasteADeckUrl'));
-    select.setAttribute('aria-label', M('selectDeck'));
     $('.go-label').textContent = M('compare');
     $('.tabs-label').textContent = M('openTabsLabel');
 
@@ -575,7 +586,6 @@
     });
 
     // Picking a saved deck fills the input, so there's a single source of truth.
-    select.addEventListener('change', () => { if (select.value) input.value = select.value; });
     input.addEventListener('keydown', (e) => { if (e.key === 'Enter') go.click(); });
 
     go.addEventListener('click', async () => {
@@ -601,7 +611,8 @@
   async function fillSavedDecks(select) {
     try {
       const decks = await Shared.getSavedDecks();
-      Shared.populateSavedDeckSelect(select, decks, M('selectDeck'));
+      Shared.savedDeckPicker(select, decks, { placeholder: M('searchSavedDecks', [String(decks.length)]), empty: M('noDeckMatches'),
+        onPick: (d) => { root.querySelector('input:not([type=search])').value = d.url; } });
     } catch (_) { /* nothing saved — the URL field still works */ }
   }
 

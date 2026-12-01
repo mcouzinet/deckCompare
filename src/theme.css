@@ -265,3 +265,18 @@ a { color: var(--ink); text-underline-offset: 0.22em; text-decoration-thickness:
     animation-iteration-count: 1 !important;
   }
 }
+
+/* Saved-deck search (Shared.savedDeckPicker): a field, and the matching decks hanging under it. */
+.deck-pick { position: relative; }
+.deck-pick[hidden] { display: none; }
+.deck-pick .mat-field { width: 100%; box-sizing: border-box; }
+.deck-pick-list { position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 60; max-height: 260px; overflow-y: auto;
+  padding: 4px; background: var(--elev); border: 1px solid var(--line); border-radius: var(--r-md); box-shadow: var(--lift-3); }
+.deck-pick-list[hidden] { display: none; }
+.deck-pick-opt { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 10px;
+  border-radius: var(--r-sm); font-size: var(--fs-xs); color: var(--ink-2); cursor: pointer; }
+.deck-pick-opt:hover, .deck-pick-opt.active { background: var(--bg-deep); color: var(--ink); }
+.deck-pick-opt .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.deck-pick-opt .fmt { flex: none; font-size: var(--fs-micro); font-weight: 600; color: var(--ink-3); }
+.deck-pick-opt:hover .fmt, .deck-pick-opt.active .fmt { color: var(--ink-2); }
+.deck-pick-empty { padding: 7px 10px; font-size: var(--fs-xs); color: var(--ink-3); }

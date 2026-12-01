@@ -394,3 +394,32 @@ test("feedbackUrl: the Tally form learns the version, the browser and the page o
   assert.ok(["chrome", "edge", "firefox", "safari"].includes(url.searchParams.get("browser")));
   assert.ok(url.searchParams.get("version"));
 });
+
+test("savedDeckPicker: typing filters the saved decks, Enter or a click picks one", () => {
+  const { JSDOM } = require("jsdom");
+  const { savedDeckPicker } = require("../src/shared.js");
+  const { document: doc, KeyboardEvent, MouseEvent } = new JSDOM("<div id=box></div>").window;
+  doc.defaultView.HTMLElement.prototype.scrollIntoView = () => {};
+  const box = doc.getElementById("box");
+  const decks = [{ name: "Yoshimaru CDF", format: "duelCommander", url: "u1" }, { name: "Gate combo", format: "pauper", url: "u2" },
+    { name: "Grixis Affinity", format: "pauper", url: "u3" }];
+  const picked = [];
+  savedDeckPicker(box, decks, { placeholder: "Search", empty: "None", onPick: (d) => picked.push(d.url) });
+  const input = box.querySelector("input"), list = box.querySelector("[role=listbox]");
+  const type = (v) => { input.value = v; input.dispatchEvent(new doc.defaultView.Event("input")); };
+  type("pauper");
+  assert.deepEqual([...list.querySelectorAll(".nm")].map((n) => n.textContent), ["Gate combo", "Grixis Affinity"]);
+  input.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown" }));
+  input.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown" }));
+  input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter" }));
+  assert.deepEqual(picked, ["u3"]);
+  assert.equal(input.value, "Grixis Affinity");
+  assert.equal(list.hidden, true);
+  type("yosh");
+  list.querySelector(".deck-pick-opt").dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
+  assert.deepEqual(picked, ["u3", "u1"]);
+  type("zzz");
+  assert.equal(list.textContent, "None");
+  savedDeckPicker(box, [], { placeholder: "", empty: "", onPick() {} });
+  assert.equal(box.hidden, true);   // nothing saved: no picker
+});
